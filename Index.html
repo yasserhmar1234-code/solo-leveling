@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE SYSTEM // Kickboxing Awakening</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #0B0F19;
+            color: #E2E8F0;
+        }
+        .system-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .neon-border-blue {
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+        }
+        .neon-border-crimson {
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+        }
+        .neon-border-green {
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);
+        }
+        .progress-glow {
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+        }
+        .tab-active {
+            border-bottom: 2px solid #3B82F6;
+            color: #3B82F6;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-12">
+
+    <header class="border-b border-slate-800 bg-[#0F172A] p-4 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <h1 class="system-font text-2xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 animate-pulse">
+                    THE SYSTEM
+                </h1>
+                <span class="px-2 py-0.5 text-xs font-bold bg-red-950 text-red-400 border border-red-800 tracking-wider rounded system-font">
+                    KICKBOXING EDITION
+                </span>
+            </div>
+            
+            <div class="flex flex-wrap gap-4 text-sm font-semibold">
+                <div class="bg-slate-900 border border-slate-800 px-3 py-1.5 rounded flex items-center gap-2">
+                    <span class="text-slate-400">STRIKES:</span>
+                    <span id="header-strikes" class="text-red-400 system-font font-bold">0 / 100,000</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 px-3 py-1.5 rounded flex items-center gap-2">
+                    <span class="text-slate-400">BUFF:</span>
+                    <span id="header-buff" class="text-slate-500 system-font">INACTIVE</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 px-3 py-1.5 rounded flex items-center gap-2">
+                    <span class="text-slate-400">RANK:</span>
+                    <span id="header-rank" class="text-blue-400 system-font font-bold">F</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto p-4 flex-grow grid grid-cols-1 lg:grid-cols-4 gap-6 mt-4">
+        
+        <section class="lg:col-span-1 space-y-6">
+            <div class="bg-[#0F172A] rounded-lg p-5 border border-slate-800 neon-border-blue">
+                <div class="text-center pb-4 border-b border-slate-800">
+                    <div class="text-xs text-blue-400 font-bold tracking-widest uppercase system-font">Monarch Progenitor</div>
+                    <div id="char-name" class="text-2xl font-bold tracking-wide mt-1">HUNTER (YOU)</div>
+                    <div class="mt-2 inline-block px-4 py-1 text-xl font-black rounded bg-gradient-to-r from-blue-900 to-slate-900 border border-blue-500 text-blue-300 system-font" id="char-tier">
+                        RANK F
+                    </div>
+                </div>
+
+                <div class="mt-4 space-y-2">
+                    <div class="flex justify-between text-sm">
+                        <span class="font-bold text-slate-300 system-font">LVL <span id="char-level">1</span></span>
+                        <span class="text-slate-400 text-xs mt-0.5" id="char-xp-text">0 / 250 XP</span>
+                    </div>
+                    <div class="w-full bg-slate-950 rounded-full h-3 overflow-hidden border border-slate-800">
+                        <div id="char-xp-bar" class="bg-gradient-to-r from-blue-600 to-cyan-400 h-full transition-all duration-300 progress-glow" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-sm tracking-wider font-bold text-slate-400 system-font">ATTRIBUTES</h3>
+                        <span id="stat-points-counter" class="text-xs bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded font-bold hidden">
+                            Points Available: <span id="stat-points-val">0</span>
+                        </span>
+                    </div>
+                    
+                    <div class="space-y-3" id="stats-container">
+                        <div class="bg-slate-950 p-2.5 rounded border border-slate-900 flex justify-between items-center">
+                            <div>
+                                <div class="text-xs font-bold text-red-400 tracking-wide">POWER (STR)</div>
+                                <div class="text-lg font-bold system-font" id="stat-power">10</div>
+                            </div>
+                            <button onclick="System.allocateStat('power')" class="stat-up-btn hidden bg-emerald-600 hover:bg-emerald-500 text-white w-6 h-6 rounded flex items-center justify-center font-bold text-xs">+</button>
+                        </div>
+                        <div class="bg-slate-950 p-2.5 rounded border border-slate-900 flex justify-between items-center">
+                            <div>
+                                <div class="text-xs font-bold text-cyan-400 tracking-wide">AGILITY (AGI)</div>
+                                <div class="text-lg font-bold system-font" id="stat-agility">10</div>
+                            </div>
+                            <button onclick="System.allocateStat('agility')" class="stat-up-btn hidden bg-emerald-600 hover:bg-emerald-500 text-white w-6 h-6 rounded flex items-center justify-center font-bold text-xs">+</button>
+                        </div>
+                        <div class="bg-slate-950 p-2.5 rounded border border-slate-900 flex justify-between items-center">
+                            <div>
+                                <div class="text-xs font-bold text-orange-400 tracking-wide">STAMINA (STA)</div>
+                                <div class="text-lg font-bold system-font" id="stat-stamina">10</div>
+                            </div>
+                            <button onclick="System.allocateStat('stamina')" class="stat-up-btn hidden bg-emerald-600 hover:bg-emerald-500 text-white w-6 h-6 rounded flex items-center justify-center font-bold text-xs">+</button>
+                        </div>
+                        <div class="bg-slate-950 p-2.5 rounded border border-slate-900 flex justify-between items-center">
+                            <div>
+                                <div class="text-xs font-bold text-purple-400 tracking-wide">TECHNIQUE (TEC)</div>
+                                <div class="text-lg font-bold system-font" id="stat-technique">10</div>
+                            </div>
+                            <button onclick="System.allocateStat('technique')" class="stat-up-btn hidden bg-emerald-600 hover:bg-emerald-500 text-white w-6 h-6 rounded flex items-center justify-center font-bold text-xs">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lg:col-span-3 space-y-6 flex flex-col">
+            
+            <div class="flex border-b border-slate-800 font-bold tracking-wider text-sm gap-6">
+                <button onclick="System.switchTab('quests')" id="tab-quests" class="pb-3 tab-active transition-all duration-150 cursor-pointer system-font">DAILY QUESTS</button>
+                <button onclick="System.switchTab('train')" id="tab-train" class="pb-3 text-slate-400 hover:text-slate-200 transition-all duration-150 cursor-pointer system-font">TRAINING MODULES</button>
+                <button onclick="System.switchTab('custom')" id="tab-custom" class="pb-3 text-slate-400 hover:text-slate-200 transition-all duration-150 cursor-pointer system-font">CUSTOM SESSION</button>
+                <button onclick="System.switchTab('history')" id="tab-history" class="pb-3 text-slate-400 hover:text-slate-200 transition-all duration-150 cursor-pointer system-font">HISTORY LOGS</button>
+            </div>
+
+            <div id="view-quests" class="tab-view space-y-6">
+                <div class="bg-slate-950 p-4 border border-slate-800 rounded flex justify-between items-center">
+                    <div>
+                        <h2 class="text-lg font-bold tracking-wide text-amber-400 system-font">CURRENT REFRESH SYSTEM WINDOW</h2>
+                        <p class="text-xs text-slate-400">Clear all daily quests to secure execution bonuses and clear the gatekeeper protocol.</p>
+                    </div>
+                    <button onclick="System.rerollDailyQuests(true)" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded text-xs text-slate-300 font-bold tracking-wider transition-all">
+                        FORCE SYSTEM REBOOT
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="daily-quests-hook">
+                    </div>
+            </div>
+
+            <div id="view-train" class="tab-view hidden space-y-6">
+                <div>
+                    <div class="mb-3 flex items-center justify-between border-b border-slate-800 pb-1">
+                        <h2 class="text-lg font-black tracking-widest text-red-400 system-font">SEC. I // KICKBOXING COMBAT MOVES [2X EXP VALUE]</h2>
+                        <span class="text-xs text-red-500 font-bold bg-red-950 border border-red-900 px-2 py-0.5 rounded">STRIKE TRACKING ACTIVE</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="moves-training-hook">
+                        </div>
+                </div>
+
+                <div class="pt-4">
+                    <div class="mb-3 flex items-center justify-between border-b border-slate-800 pb-1">
+                        <h2 class="text-lg font-black tracking-widest text-cyan-400 system-font">SEC. II // CONDITIONING & CAPACITY BUILDERS</h2>
+                        <span class="text-xs text-cyan-400 font-bold bg-cyan-950 border border-cyan-900 px-2 py-0.5 rounded">GRANTS RECOVERY BUFF & ENGINE REQUIREMENT</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="conditioning-training-hook">
+                        </div>
+                </div>
+            </div>
+
+            <div id="view-custom" class="tab-view hidden space-y-6">
+                <div class="bg-[#0F172A] p-5 border border-slate-800 rounded-lg neon-border-blue">
+                    <h2 class="text-xl font-bold tracking-wide system-font text-blue-400 mb-2">CUSTOM MISSION ENGINE LOG</h2>
+                    <p class="text-sm text-slate-400 mb-6">Execute irregular combative output or log specific off-program strikes. Every single striking repetition logged adds to your lifetime progress towards S-Tier.</p>
+                    
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                        <button onclick="System.addCustomStrike('Jab', 1)" class="bg-slate-900 hover:bg-red-950 border border-slate-800 hover:border-red-600 p-3 rounded text-center transition-all group">
+                            <span class="block font-bold group-hover:text-red-400">JAB</span>
+                            <span class="text-xs text-slate-500">+1 Strike</span>
+                        </button>
+                        <button onclick="System.addCustomStrike('Cross', 1)" class="bg-slate-900 hover:bg-red-950 border border-slate-800 hover:border-red-600 p-3 rounded text-center transition-all group">
+                            <span class="block font-bold group-hover:text-red-400">CROSS</span>
+                            <span class="text-xs text-slate-500">+1 Strike</span>
+                        </button>
+                        <button onclick="System.addCustomStrike('Hook', 1)" class="bg-slate-900 hover:bg-red-950 border border-slate-800 hover:border-red-600 p-3 rounded text-center transition-all group">
+                            <span class="block font-bold group-hover:text-red-400">HOOK</span>
+                            <span class="text-xs text-slate-500">+1 Strike</span>
+                        </button>
+                        <button onclick="System.addCustomStrike('Uppercut', 1)" class="bg-slate-900 hover:bg-red-950 border border-slate-800 hover:border-red-600 p-3 rounded text-center transition-all group">
+                            <span class="block font-bold group-hover:text-red-400">UPPERCUT</span>
+                            <span class="text-xs text-slate-500">+1 Strike</span>
+                        </button>
+                        <button onclick="System.addCustomStrike('Overhand', 1)" class="bg-slate-900 hover:bg-red-950 border border-slate-800 hover:border-red-600 p-3 rounded text-center transition-all group">
+                            <span class="block font-bold group-hover:text-red-400">OVERHAND</span>
+                            <span class="text-xs text-slate-500">+1 Strike</span>
+                        </button>
+                        <button onclick="System.addCustomStrike('Low Kick', 1)" class="bg-slate-900 hover:bg-red-950 border border-slate-800 hover:border-red-600 p-3 rounded text-center transition-all group">
+                            <span class="block font-bold group-hover:text-red-400">LOW KICK</span>
+                            <span class="text-xs text-slate-500">+1 Strike</span>
+                        </button>
+                        <button onclick="System.addCustomStrike('Front Kick', 1)" class="bg-slate-900 hover:bg-red-950 border border-slate-800 hover:border-red-600 p-3 rounded text-center transition-all group">
+                            <span class="block font-bold group-hover:text-red-400">FRONT KICK</span>
+                            <span class="text-xs text-slate-500">+1 Strike</span>
+                        </button>
+                        <button onclick="System.addCustomStrike('Back Kick', 1)" class="bg-slate-900 hover:bg-red-950 border border-slate-800 hover:border-red-600 p-3 rounded text-center transition-all group">
+                            <span class="block font-bold group-hover:text-red-400">BACK KICK</span>
+                            <span class="text-xs text-slate-500">+1 Strike</span>
+                        </button>
+                        <button onclick="System.addCustomStrike('Roundhouse', 1)" class="bg-slate-900 hover:bg-red-950 border border-slate-800 hover:border-red-600 p-3 rounded text-center transition-all group">
+                            <span class="block font-bold group-hover:text-red-400">ROUNDHOUSE</span>
+                            <span class="text-xs text-slate-500">+1 Strike</span>
+                        </button>
+                        <button onclick="System.addCustomStrike('Oblique Kick', 1)" class="bg-slate-900 hover:bg-red-950 border border-slate-800 hover:border-red-600 p-3 rounded text-center transition-all group">
+                            <span class="block font-bold group-hover:text-red-400">OBLIQUE KICK</span>
+                            <span class="text-xs text-slate-500">+1 Strike</span>
+                        </button>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-2 tracking-wide">Select Custom Archetype</label>
+                            <select id="custom-batch-type" class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-sm focus:outline-none focus:border-blue-500">
+                                <option value="Jab-Cross-Low Kick Combo">Jab-Cross-Low Kick Combo (3 strikes)</option>
+                                <option value="Jab-Cross-Hook-Roundhouse Combo">Jab-Cross-Hook-Roundhouse Combo (4 strikes)</option>
+                                <option value="Jab">Jab (1 strike)</option>
+                                <option value="Cross">Cross (1 strike)</option>
+                                <option value="Hook">Hook (1 strike)</option>
+                                <option value="Uppercut">Uppercut (1 strike)</option>
+                                <option value="Overhand">Overhand (1 strike)</option>
+                                <option value="Low Kick">Low Kick (1 strike)</option>
+                                <option value="Front Kick">Front Kick (1 strike)</option>
+                                <option value="Back Kick">Back Kick (1 strike)</option>
+                                <option value="Roundhouse Kick">Roundhouse Kick (1 strike)</option>
+                                <option value="Oblique Kick">Oblique Kick (1 strike)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-2 tracking-wide">Repetitions Checked</label>
+                            <input id="custom-batch-reps" type="number" min="1" value="10" class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-sm focus:outline-none focus:border-blue-500 font-bold text-emerald-400">
+                        </div>
+                        <button onclick="System.submitBatchCustomStrikes()" class="w-full py-2 bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-600 hover:to-indigo-600 font-bold tracking-wider text-sm rounded transition-all shadow-lg">
+                            COMMIT BATCH REP TO STORAGE
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-history" class="tab-view hidden space-y-4">
+                <div class="bg-slate-950 p-4 border border-slate-800 rounded flex justify-between items-center">
+                    <h3 class="text-sm tracking-wider font-bold text-slate-400 system-font">SYSTEM ACTION LOG CHRONICLE</h3>
+                    <button onclick="System.clearHistoryLogs()" class="text-xs text-red-500 hover:underline">Purge Logs</button>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded divide-y divide-slate-900 max-h-[500px] overflow-y-auto shadow-inner" id="history-logs-hook">
+                    </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="sys-toast" class="fixed bottom-6 right-6 px-6 py-3 bg-slate-900 border-2 border-emerald-500 text-emerald-400 font-bold system-font rounded shadow-2xl tracking-wide transform translate-y-24 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        CRITICAL SYSTEM ALERT UPDATE
+    </div>
+
+    <script>
+        /**
+         * The System State Core Object
+         * Pure self-contained processing framework. Contains strict XP curve computations modeled
+         * to force a brutal 9-month programmatic grind window to target level 100 max boundary.
+         */
+        const System = {
+            state: {
+                level: 1,
+                xp: 0,
+                totalStrikes: 0,
+                rank: "F",
+                statPoints: 0,
+                stats: { power: 10, agility: 10, stamina: 10, technique: 10 },
+                buffActive: false,
+                buffDate: "",
+                lastQuestGenerationDate: "",
+                quests: [],
+                history: []
+            },
+
+            // Hard boundaries definitions
+            CONFIG: {
+                maxLevel: 100,
+                sTierStrikeRequirement: 100000,
+                baseXPNeeded: 250,
+                xpExponent: 1.42, // Balanced mathematically to require roughly ~250-270 daily training intervals to level 100
+                buffMultiplier: 1.15
+            },
+
+            // Static Data for Training Engine Components
+            DATABASE: {
+                moves: [
+                    { id: "m1", name: "Foundation Straight Volumizer", desc: "Execute clean structural punches to maximize alignment.", combo: ["Jab", "Cross"], baseReps: 50, reqStat: "technique", reqVal: 10, xp: 80 },
+                    { id: "m2", name: "Low-Line Execution Grind", desc: "Drill rapid low-level impact shin options.", combo: ["Jab", "Cross", "Low Kick"], baseReps: 40, reqStat: "technique", reqVal: 15, xp: 120 },
+                    { id: "m3", name: "Thai Counter-Clinch Drill", desc: "Evasive footwork tracking to roundhouse connection paths.", combo: ["Jab", "Hook", "Roundhouse"], baseReps: 35, reqStat: "agility", reqVal: 20, xp: 160 },
+                    { id: "m4", name: "The Crowbar Blueprint", desc: "Deconstruct tight guards using high torque elements.", combo: ["Uppercut", "Hook", "Overhand"], baseReps: 30, reqStat: "power", reqVal: 25, xp: 200 },
+                    { id: "m5", name: "Dynamic Range Denier", desc: "Advanced entry sequencing breaking high mobility targets.", combo: ["Oblique Kick", "Cross", "Front Kick", "Back Kick"], baseReps: 25, reqStat: "technique", reqVal: 40, xp: 320 }
+                ],
+                conditioning: [
+                    { id: "c1", name: "Air Squat Volume Engine", desc: "Drive lower body anaerobic endurance output.", reps: 100, type: "Squats", xp: 40 },
+                    { id: "c2", name: "Burpee Core Compressor", desc: "Full systemic structural loading engine.", reps: 40, type: "Burpees", xp: 50 },
+                    { id: "c3", name: "Tactical Pushup Protocol", desc: "Chest, anterior deltoid and core density drilling.", reps: 60, type: "Pushups", xp: 45 },
+                    { id: "c4", name: "Asphalt Structural Roadwork", desc: "Aerobic optimization engine conversion logged.", reps: 1, type: "Mile Run", xp: 60 }
+                ]
+            },
+
+            init: function() {
+                this.loadFromStorage();
+                this.verifyDailyQuestState();
+                this.renderAllUIComponents();
+            },
+
+            loadFromStorage: function() {
+                const stored = localStorage.getItem("SYSTEM_CORE_DATA_2026");
+                if (stored) {
+                    try {
+                        this.state = JSON.parse(stored);
+                        // Structural backward maintenance fallback checks
+                        if (!this.state.history) this.state.history = [];
+                        if (!this.state.quests) this.state.quests = [];
+                    } catch (e) {
+                        this.triggerNotification("STATE CORRUPTION DETECTED. REINITIALIZING CORE.", "crimson");
+                    }
+                } else {
+                    this.state.lastQuestGenerationDate = "";
+                    this.generateDailyQuests();
+                }
+            },
+
+            saveToStorage: function() {
+                localStorage.setItem("SYSTEM_CORE_DATA_2026", JSON.stringify(this.state));
+            },
+
+            computeXPForLevel: function(lvl) {
+                if (lvl >= this.CONFIG.maxLevel) return Infinity;
+                return Math.floor(this.CONFIG.baseXPNeeded * Math.pow(lvl, this.CONFIG.xpExponent));
+            },
+
+            determineRank: function(lvl) {
+                if (lvl >= 90 && this.state.totalStrikes >= this.CONFIG.sTierStrikeRequirement) return "S";
+                if (lvl >= 90) return "A [S-LOCK: STRIKES SHORT]";
+                if (lvl >= 75) return "A";
+                if (lvl >= 55) return "B";
+                if (lvl >= 35) return "C";
+                if (lvl >= 16) return "D";
+                return "F";
+            },
+
+            addXP: function(amount, sourceIsMove = false) {
+                if (this.state.level >= this.CONFIG.maxLevel) return;
+
+                let actualGain = amount;
+                if (sourceIsMove && this.checkBuffValid()) {
+                    actualGain = Math.floor(amount * this.CONFIG.buffMultiplier);
+                }
+
+                this.state.xp += actualGain;
+                this.logAction(`Gained ${actualGain} XP from ${sourceIsMove ? 'Combat Move Execution' : 'Conditioning Core'}`);
+
+                let xpNeeded = this.computeXPForLevel(this.state.level);
+                while (this.state.xp >= xpNeeded && this.state.level < this.CONFIG.maxLevel) {
+                    this.state.xp -= xpNeeded;
+                    this.state.level++;
+                    this.state.statPoints += 5;
+                    this.triggerNotification(`LEVEL UP! REACHED LEVEL ${this.state.level}`, "green");
+                    this.logAction(`LEVEL UP CRITICAL: Reached level ${this.state.level}. Unlocked +5 Stat Points.`);
+                    xpNeeded = this.computeXPForLevel(this.state.level);
+                }
+
+                this.state.rank = this.determineRank(this.state.level);
+                this.saveToStorage();
+                this.renderAllUIComponents();
+            },
+
+            addStrikes: function(count) {
+                this.state.totalStrikes += count;
+                
+                // Realtime check for unlocking S rank condition
+                this.state.rank = this.determineRank(this.state.level);
+                
+                this.saveToStorage();
+                this.renderAllUIComponents();
+            },
+
+            checkBuffValid: function() {
+                const todayStr = new Date().toDateString();
+                return this.state.buffActive && this.state.buffDate === todayStr;
+            },
+
+            activateBuff: function() {
+                this.state.buffActive = true;
+                this.state.buffDate = new Date().toDateString();
+                this.triggerNotification("RECOVERY BUFF SYSTEM ACTIVE: +15% MOVES XP MULTIPLIER ENFORCED", "blue");
+                this.saveToStorage();
+                this.renderAllUIComponents();
+            },
+
+            verifyDailyQuestState: function() {
+                const todayStr = new Date().toDateString();
+                if (this.state.lastQuestGenerationDate !== todayStr) {
+                    // Check penalty conditions for failure to clean up prior system profile allocations
+                    if (this.state.quests.length > 0) {
+                        const allCleared = this.state.quests.every(q => q.completed);
+                        if (!allCleared) {
+                            this.triggerNotification("DAILY PROTOCOL FAILURE: DISCIPLINARY EXP PENALTY APPLIED", "crimson");
+                            this.state.xp = Math.max(0, this.state.xp - 100);
+                            this.logAction("DAILY PENALTY PROTOCOL: Failed to finish prior active daily targets. Lost 100 XP.");
+                        }
+                    }
+                    this.generateDailyQuests();
+                }
+            },
+
+            generateDailyQuests: function() {
+                this.state.lastQuestGenerationDate = new Date().toDateString();
+                this.state.quests = [];
+
+                // 1. Mandatory Core Gatekeeper Conditioning Module Selection
+                const randomCond = this.DATABASE.conditioning[Math.floor(Math.random() * this.DATABASE.conditioning.length)];
+                this.state.quests.push({
+                    type: "conditioning",
+                    targetId: randomCond.id,
+                    name: `Gatekeeper Focus: ${randomCond.name}`,
+                    desc: `${randomCond.desc}`,
+                    metricText: `${randomCond.reps} Total Verified Reps`,
+                    xp: randomCond.xp,
+                    completed: false
+                });
+
+                // 2. Dual Layer Highly Weighted Move Components Core Logic Integration
+                const availableMoves = this.DATABASE.moves.filter(m => this.state.stats[m.reqStat] >= m.reqVal);
+                const pool = availableMoves.length > 0 ? availableMoves : this.DATABASE.moves;
+
+                // Pick 2 Unique Moves or dual variants
+                let move1 = pool[Math.floor(Math.random() * pool.length)];
+                let move2 = pool[Math.floor(Math.random() * pool.length)];
+                if (pool.length > 1 && move1.id === move2.id) {
+                    move2 = pool.find(m => m.id !== move1.id) || move1;
+                }
+
+                // Inject Move Quests
+                [move1, move2].forEach((m, idx) => {
+                    const totalStrikesInCombo = m.combo.length;
+                    const totalStrikesLogged = m.baseReps * totalStrikesInCombo;
+                    
+                    this.state.quests.push({
+                        type: "move",
+                        targetId: m.id,
+                        name: `Striking Phase ${idx + 1}: ${m.name}`,
+                        desc: `Pattern: [${m.combo.join(" - ")}]. Execute entire combo sequence fluidly.`,
+                        metricText: `${m.baseReps} Sets (${totalStrikesLogged} Total strikes counted)`,
+                        strikeCount: totalStrikesLogged,
+                        xp: m.xp * 2, // 2x explicit structural weight importance allocation
+                        completed: false
+                    });
+                });
+
+                this.saveToStorage();
+            },
+
+            rerollDailyQuests: function(manual = false) {
+                if(manual && !confirm("Rebooting daily array metrics resets existing completed progression state paths. Proceed?")) return;
+                this.generateDailyQuests();
+                this.renderAllUIComponents();
+                this.triggerNotification("SYSTEM RELOAD COMPLETE: Daily Quest protocols refreshed.", "blue");
+            },
+
+            completeQuest: function(index) {
+                if (this.state.quests[index].completed) return;
+
+                const quest = this.state.quests[index];
+                quest.completed = true;
+
+                this.logAction(`Cleared Quest: ${quest.name}`);
+
+                // Apply rewards structures
+                if (quest.type === "move") {
+                    this.addStrikes(quest.strikeCount);
+                    this.addXP(quest.xp, true);
+                } else if (quest.type === "conditioning") {
+                    this.addXP(quest.xp, false);
+                    this.activateBuff(); // Activate recovery mechanics
+                }
+
+                // Check Master daily line completion tracking
+                const completedAllNow = this.state.quests.every(q => q.completed);
+                if (completedAllNow) {
+                    this.triggerNotification("ALL METRICS CLEARED: +150 XP BONUS DEPLOYED", "green");
+                    this.addXP(150, false);
+                    this.logAction("SYSTEM LEVEL BONUS PROTOCOL: Cleared all assigned objectives.");
+                }
+
+                this.saveToStorage();
+                this.renderAllUIComponents();
+            },
+
+            completeTrainingModule: function(id, type) {
+                if (type === "move") {
+                    const m = this.DATABASE.moves.find(item => item.id === id);
+                    if (!m) return;
+                    
+                    // Verify statutory tracking requirement lock barriers before execution allowance
+                    if (this.state.stats[m.reqStat] < m.reqVal) {
+                        this.triggerNotification(`LOCK ENGAGED: Required level ${m.reqVal} in ${m.reqStat.toUpperCase()} attribute missing.`, "crimson");
+                        return;
+                    }
+
+                    const strikeVol = m.combo.length * m.baseReps;
+                    this.addStrikes(strikeVol);
+                    this.addXP(m.xp * 2, true); // Double base value weighting applied
+                    this.triggerNotification(`TRAINING COMMITTED: Loaded +${strikeVol} strikes to matrix.`, "green");
+                } else if (type === "conditioning") {
+                    const c = this.DATABASE.conditioning.find(item => item.id === id);
+                    if (!c) return;
+
+                    this.addXP(c.xp, false);
+                    this.activateBuff();
+                    this.triggerNotification(`CONDITIONING LOGGED: Recovery protocol buffer loaded.`, "blue");
+                }
+                this.saveToStorage();
+                this.renderAllUIComponents();
+            },
+
+            addCustomStrike: function(type, count) {
+                this.addStrikes(count);
+                this.triggerNotification(`Logged individual standard tactical strike: ${type}`, "blue");
+                this.logAction(`Manual Entry Sequence: Single execution strike checked: ${type}.`);
+            },
+
+            submitBatchCustomStrikes: function() {
+                const selectEl = document.getElementById("custom-batch-type");
+                const repsEl = document.getElementById("custom-batch-reps");
+                
+                const typeName = selectEl.value;
+                const totalReps = parseInt(repsEl.value, 10);
+
+                if (isNaN(totalReps) || totalReps <= 0) {
+                    this.triggerNotification("INVALID QUANTITY ASSIGNED", "crimson");
+                    return;
+                }
+
+                // Process internal striking multiplier calculations based on chosen tracking archetype
+                let multiplier = 1;
+                if (typeName === "Jab-Cross-Low Kick Combo") multiplier = 3;
+                if (typeName === "Jab-Cross-Hook-Roundhouse Combo") multiplier = 4;
+
+                const trueStrikesCalculated = totalReps * multiplier;
+                
+                this.addStrikes(trueStrikesCalculated);
+                // Give minor scaling custom experience baseline
+                this.addXP(Math.floor(trueStrikesCalculated * 0.5), true);
+
+                this.triggerNotification(`BATCH DEPLOYED: Registered ${trueStrikesCalculated} system volume parameters.`, "green");
+                this.logAction(`Batch Harvesting Logged: ${totalReps} cycles of ${typeName} providing ${trueStrikesCalculated} base data points.`);
+                
+                // UI Reset
+                repsEl.value = 10;
+            },
+
+            allocateStat: function(stat) {
+                if (this.state.statPoints <= 0) return;
+                if (!this.state.stats.hasOwnProperty(stat)) return;
+
+                this.state.stats[stat]++;
+                this.state.statPoints--;
+
+                this.logAction(`Attribute Upgraded: Increased ${stat.toUpperCase()} to ${this.state.stats[stat]}`);
+                this.saveToStorage();
+                this.renderAllUIComponents();
+            },
+
+            switchTab: function(tabId) {
+                document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
+                document.getElementById(`view-${tabId}`).classList.remove("hidden");
+
+                // Clear styling classes from all navigators
+                ["quests", "train", "custom", "history"].forEach(t => {
+                    const el = document.getElementById(`tab-${t}`);
+                    el.classList.remove("tab-active", "text-blue-400");
+                    el.classList.add("text-slate-400");
+                });
+
+                const activeEl = document.getElementById(`tab-${tabId}`);
+                activeEl.classList.add("tab-active");
+                activeEl.classList.remove("text-slate-400");
+            },
+
+            logAction: function(text) {
+                const entry = {
+                    timestamp: new Date().toLocaleTimeString() + " // " + new Date().toLocaleDateString(),
+                    text: text
+                };
+                this.state.history.unshift(entry);
+                if (this.state.history.length > 100) this.state.history.pop(); // Hard window history clipping
+            },
+
+            clearHistoryLogs: function() {
+                this.state.history = [];
+                this.logAction("System records archive initialized clean.");
+                this.saveToStorage();
+                this.renderAllUIComponents();
+            },
+
+            triggerNotification: function(msg, theme = "blue") {
+                const toast = document.getElementById("sys-toast");
+                toast.innerText = msg;
+                
+                // Clear colors variants dynamically
+                toast.classList.remove("border-emerald-500", "text-emerald-400", "border-red-500", "text-red-400", "border-blue-500", "text-blue-400");
+                
+                if (theme === "green") {
+                    toast.classList.add("border-emerald-500", "text-emerald-400");
+                } else if (theme === "crimson") {
+                    toast.classList.add("border-red-500", "text-red-400");
+                } else {
+                    toast.classList.add("border-blue-500", "text-blue-400");
+                }
+
+                toast.classList.remove("translate-y-24", "opacity-0");
+                
+                setTimeout(() => {
+                    toast.classList.add("translate-y-24", "opacity-0");
+                }, 4000);
+            },
+
+            renderAllUIComponents: function() {
+                // Header Panel
+                document.getElementById("header-strikes").innerText = `${this.state.totalStrikes.toLocaleString()} / ${this.CONFIG.sTierStrikeRequirement.toLocaleString()}`;
+                
+                const buffEl = document.getElementById("header-buff");
+                if (this.checkBuffValid()) {
+                    buffEl.innerText = "ACTIVE (+15%)";
+                    buffEl.className = "text-emerald-400 system-font font-bold animate-pulse";
+                } else {
+                    buffEl.innerText = "INACTIVE";
+                    buffEl.className = "text-slate-500 system-font";
+                }
+
+                document.getElementById("header-rank").innerText = this.state.rank;
+
+                // Character Metadata Pane
+                document.getElementById("char-level").innerText = this.state.level;
+                document.getElementById("char-tier").innerText = `RANK ${this.state.rank}`;
+                
+                const xpNeeded = this.computeXPForLevel(this.state.level);
+                if (this.state.level >= this.CONFIG.maxLevel) {
+                    document.getElementById("char-xp-text").innerText = "MAX ASCENSION LEVEL REACHED";
+                    document.getElementById("char-xp-bar").style.width = "100%";
+                } else {
+                    document.getElementById("char-xp-text").innerText = `${this.state.xp.toLocaleString()} / ${xpNeeded.toLocaleString()} XP`;
+                    const pct = (this.state.xp / xpNeeded) * 100;
+                    document.getElementById("char-xp-bar").style.width = `${pct}%`;
+                }
+
+                // Stat Points Allocation Engine Interface
+                const btnContainer = document.getElementById("stat-points-counter");
+                const upButtons = document.querySelectorAll(".stat-up-btn");
+                if (this.state.statPoints > 0) {
+                    btnContainer.classList.remove("hidden");
+                    document.getElementById("stat-points-val").innerText = this.state.statPoints;
+                    upButtons.forEach(b => b.classList.remove("hidden"));
+                } else {
+                    btnContainer.classList.add("hidden");
+                    upButtons.forEach(b => b.classList.add("hidden"));
+                }
+
+                // Render core stats counts
+                document.getElementById("stat-power").innerText = this.state.stats.power;
+                document.getElementById("stat-agility").innerText = this.state.stats.agility;
+                document.getElementById("stat-stamina").innerText = this.state.stats.stamina;
+                document.getElementById("stat-technique").innerText = this.state.stats.technique;
+
+                // Quests Tab Render Processing loop
+                const questHook = document.getElementById("daily-quests-hook");
+                questHook.innerHTML = "";
+                
+                this.state.quests.forEach((q, idx) => {
+                    const card = document.createElement("div");
+                    card.className = `p-4 rounded border ${q.completed ? 'bg-slate-900/40 border-slate-800 opacity-60' : 'bg-slate-900 border-slate-800 neon-border-crimson'} transition-all`;
+                    
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[10px] font-bold tracking-widest system-font px-2 py-0.5 rounded ${q.type === 'move' ? 'bg-red-950 text-red-400' : 'bg-cyan-950 text-cyan-400'} uppercase">
+                                    ${q.type === 'move' ? 'COMBAT MOVE [2x XP]' : 'CONDITIONING'}
+                                </span>
+                                <h4 class="text-base font-bold mt-2 ${q.completed ? 'line-through text-slate-500' : 'text-slate-200'}">${q.name}</h4>
+                                <p class="text-xs text-slate-400 mt-1">${q.desc}</p>
+                                <div class="text-sm font-bold mt-3 text-slate-300 system-font">VOLUME: ${q.metricText}</div>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-xs font-bold text-emerald-400 system-font">+${q.xp} XP</span>
+                                ${q.completed ? 
+                                    `<span class="inline-block mt-4 text-xs font-bold text-emerald-500 bg-emerald-950/40 border border-emerald-900 px-2 py-1 rounded">CLEARED</span>` : 
+                                    `<button onclick="System.completeQuest(${idx})" class="mt-4 px-3 py-1 bg-red-700 hover:bg-red-600 border border-red-500 text-white font-bold text-xs rounded tracking-wider transition-all shadow">LOG TRACK</button>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                    questHook.appendChild(card);
+                });
+
+                // Training Modules Render Loop Processing
+                // Section 1: Moves
+                const movesHook = document.getElementById("moves-training-hook");
+                movesHook.innerHTML = "";
+                this.DATABASE.moves.forEach(m => {
+                    const isLocked = this.state.stats[m.reqStat] < m.reqVal;
+                    const card = document.createElement("div");
+                    card.className = `p-4 rounded border bg-slate-900 ${isLocked ? 'border-slate-900 opacity-40 select-none' : 'border-slate-800 hover:border-slate-700'} transition-all`;
+                    
+                    if (isLocked) {
+                        card.innerHTML = `
+                            <div class="flex items-center justify-between h-full min-h-[90px]">
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wider system-font">🚨 PROTOCOL LOCK LINK ACTIVE</h4>
+                                    <p class="text-xs text-red-500 font-semibold mt-1">Requires ${m.reqStat.toUpperCase()} level reaching ${m.reqVal} minimum</p>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        card.innerHTML = `
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="text-base font-bold text-slate-100">${m.name}</h4>
+                                    <p class="text-xs text-slate-400 mt-1">${m.desc}</p>
+                                    <div class="mt-2 flex flex-wrap gap-1">
+                                        ${m.combo.map(strike => `<span class="px-1.5 py-0.5 bg-slate-950 border border-slate-800 text-[11px] font-semibold text-red-400 rounded">${strike}</span>`).join("")}
+                                    </div>
+                                    <div class="text-xs font-bold text-slate-400 mt-3 uppercase tracking-wider">Target Base Reps: ${m.baseReps} Sets</div>
+                                </div>
+                                <div class="text-right flex flex-col items-end justify-between min-h-[90px]">
+                                    <span class="text-xs font-bold text-emerald-400 system-font">+${m.xp * 2} XP</span>
+                                    <button onclick="System.completeTrainingModule('${m.id}', 'move')" class="px-2.5 py-1 bg-slate-950 hover:bg-red-950 border border-slate-800 hover:border-red-600 text-slate-300 hover:text-red-400 text-xs font-bold tracking-wider rounded transition-all">
+                                        LOG RUN
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    movesHook.appendChild(card);
+                });
+
+                // Section 2: Conditioning
+                const condHook = document.getElementById("conditioning-training-hook");
+                condHook.innerHTML = "";
+                this.DATABASE.conditioning.forEach(c => {
+                    const card = document.createElement("div");
+                    card.className = "p-4 rounded border bg-slate-900 border-slate-800 hover:border-slate-700 transition-all";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="text-base font-bold text-slate-100">${c.name}</h4>
+                                <p class="text-xs text-slate-400 mt-1">${c.desc}</p>
+                                <div class="text-sm font-bold text-cyan-400 mt-3 system-font">${c.reps} ${c.type}</div>
+                            </div>
+                            <div class="text-right flex flex-col items-end justify-between min-h-[75px]">
+                                <span class="text-xs font-bold text-emerald-400 system-font">+${c.xp} XP</span>
+                                <button onclick="System.completeTrainingModule('${c.id}', 'conditioning')" class="px-2.5 py-1 bg-slate-950 hover:bg-cyan-950 border border-slate-800 hover:border-cyan-600 text-slate-300 hover:text-cyan-400 text-xs font-bold tracking-wider rounded transition-all">
+                                    LOG ENGINE
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    condHook.appendChild(card);
+                });
+
+                // Render Action Logs
+                const logHook = document.getElementById("history-logs-hook");
+                logHook.innerHTML = "";
+                if (this.state.history.length === 0) {
+                    logHook.innerHTML = `<div class="p-4 text-center text-xs text-slate-600 uppercase tracking-widest">No structural session logs stored in local memory bank</div>`;
+                } else {
+                    this.state.history.forEach(h => {
+                        const div = document.createElement("div");
+                        div.className = "p-3 text-xs flex justify-between gap-4 hover:bg-slate-900/50";
+                        div.innerHTML = `
+                            <span class="text-slate-300 font-medium">${h.text}</span>
+                            <span class="text-slate-600 system-font shrink-0">${h.timestamp}</span>
+                        `;
+                        logHook.appendChild(div);
+                    });
+                }
+            }
+        };
+
+        // Initialize App on Window Object Load Protocol
+        window.addEventListener("DOMContentLoaded", () => System.init());
+    </script>
+</body>
+</html>
